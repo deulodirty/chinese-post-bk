@@ -214,8 +214,8 @@ const monthLabel = (date: Date) =>
   }).format(date);
 const ago = (days: number) => new Date(Date.now() - days * 86400000);
 const visaCycleDate = new Date(Date.UTC(2026, 11, 21));
-const visaCardMask = "414720••••••2462";
-const savingsAccountMask = "004101••••2350";
+const visaCardMask = "414720******2462";
+const savingsAccountMask = "004101****2350";
 const savingsRows: Transaction[] = [
   {
     id: "s1",
