@@ -290,6 +290,34 @@ const visaRows: Transaction[] = [
     amount: -127,
     detail: "示範交易・便利商店採買",
   },
+  {
+    id: "v8",
+    title: "誠品生活",
+    date: new Date(Date.UTC(2026, 10, 28)),
+    amount: -320,
+    detail: "示範交易・誠品生活松菸店",
+  },
+  {
+    id: "v9",
+    title: "momo 購物網",
+    date: new Date(Date.UTC(2026, 10, 20)),
+    amount: -460,
+    detail: "示範交易・momo 線上購物",
+  },
+  {
+    id: "v10",
+    title: "大潤發",
+    date: new Date(Date.UTC(2026, 10, 12)),
+    amount: -285,
+    detail: "示範交易・大潤發臺北門市",
+  },
+  {
+    id: "v11",
+    title: "Nike 官方商店",
+    date: new Date(Date.UTC(2026, 10, 3)),
+    amount: -720,
+    detail: "示範交易・Nike 線上商店",
+  },
 ];
 const notices = [
   {
@@ -640,7 +668,7 @@ function Segments<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="flex gap-1 border-b border-line"
+      className="flex gap-1 border-b border-line px-[28px] pb-1.5"
     >
       {values.map((value) => (
         <button
@@ -676,7 +704,10 @@ function Details({
   const picked = new Date(
     Date.UTC(current.getUTCFullYear(), current.getUTCMonth() + offset, 15),
   );
-  const month = `${String(picked.getUTCMonth() + 1).padStart(2, "0")}月`;
+  const month =
+    offset === 0
+      ? "最近交易"
+      : `${String(picked.getUTCMonth() + 1).padStart(2, "0")}月`;
   const transactionDate = (date: Date) => {
     if (!visa) return dateLabel(date);
     const day = String(date.getUTCDate()).padStart(2, "0");
@@ -686,7 +717,7 @@ function Details({
   };
   const visible = rows.filter(
     (row) =>
-      (!visa || monthLabel(row.date) === monthLabel(picked)) &&
+      (!visa || offset === 0 || monthLabel(row.date) === monthLabel(picked)) &&
       (!pendingOnly || row.pending) &&
       `${row.title} ${transactionDate(row.date)} ${dateLabel(row.date)} ${Math.abs(row.amount)}`.includes(
         query.trim(),
@@ -785,44 +816,46 @@ function Details({
         <span>交易說明</span>
         <span className="pr-5">金額</span>
       </div>
-      {visible.length ? (
-        visible.map((row) => (
-          <div key={row.id} className="border-b border-line last:border-0">
-            <button
-              type="button"
-              aria-expanded={expanded === row.id}
-              onClick={() => setExpanded(expanded === row.id ? null : row.id)}
-              className={`grid min-h-14 w-full ${columns} items-center px-3.5 py-2 text-left text-sm hover:bg-[#f6faf5]`}
-            >
-              <span className="tabular-nums text-muted">
-                {transactionDate(row.date)}
-              </span>
-              <span className="font-bold">{row.title}</span>
-              <span
-                className={`flex items-center gap-1 font-bold tabular-nums ${row.amount > 0 ? "text-post" : "text-[#8e4250]"}`}
+      <div aria-label="交易列表">
+        {visible.length ? (
+          visible.map((row) => (
+            <div key={row.id} className="border-b border-line last:border-0">
+              <button
+                type="button"
+                aria-expanded={expanded === row.id}
+                onClick={() => setExpanded(expanded === row.id ? null : row.id)}
+                className={`grid min-h-14 w-full ${columns} items-center px-3.5 py-2 text-left text-sm hover:bg-[#f6faf5]`}
               >
-                {!visa && (row.amount > 0 ? "+" : "−")}
-                {formatMoney(Math.abs(row.amount))}
-                <span
-                  className={`text-post ${expanded === row.id ? "rotate-180" : ""}`}
-                >
-                  <Icon name="down" size={15} />
+                <span className="tabular-nums text-muted">
+                  {transactionDate(row.date)}
                 </span>
-              </span>
-            </button>
-            {expanded === row.id && (
-              <p className="px-3.5 pb-3 text-sm text-muted">
-                {row.detail}
-                {row.pending ? "・未請款" : ""}
-              </p>
-            )}
-          </div>
-        ))
-      ) : (
-        <p className="py-8 text-center text-sm text-muted">
-          沒有符合條件的交易。
-        </p>
-      )}
+                <span className="font-bold">{row.title}</span>
+                <span
+                  className={`flex items-center gap-1 font-bold tabular-nums ${row.amount > 0 ? "text-post" : "text-[#8e4250]"}`}
+                >
+                  {!visa && (row.amount > 0 ? "+" : "−")}
+                  {formatMoney(Math.abs(row.amount))}
+                  <span
+                    className={`text-post ${expanded === row.id ? "rotate-180" : ""}`}
+                  >
+                    <Icon name="down" size={15} />
+                  </span>
+                </span>
+              </button>
+              {expanded === row.id && (
+                <p className="px-3.5 pb-3 text-sm text-muted">
+                  {row.detail}
+                  {row.pending ? "・未請款" : ""}
+                </p>
+              )}
+            </div>
+          ))
+        ) : (
+          <p className="py-8 text-center text-sm text-muted">
+            沒有符合條件的交易。
+          </p>
+        )}
+      </div>
     </section>
   );
 }
@@ -1060,7 +1093,9 @@ function Transfer({
               })}
             </TransferSelect>
           </TransferRow>
-          <p className="text-sm text-[#8e4250]">僅供操作示範，不會實際轉帳。</p>
+          <p className="text-sm text-[#8e4250]">
+            請確認收款帳號、姓名及轉帳金額是否正確。
+          </p>
           {error && (
             <p role="alert" className="text-sm text-[#8e4250]">
               {error}
@@ -1197,7 +1232,13 @@ export default function App() {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const initial = useRef(true);
   const balance = 453.45 + transfers.reduce((sum, row) => sum + row.amount, 0);
-  const spend = -visaRows.reduce((sum, row) => sum + row.amount, 0);
+  const spend = -visaRows
+    .filter(
+      (row) =>
+        row.date.getUTCFullYear() === visaCycleDate.getUTCFullYear() &&
+        row.date.getUTCMonth() === visaCycleDate.getUTCMonth(),
+    )
+    .reduce((sum, row) => sum + row.amount, 0);
   const unread = notices.filter((notice) => !read.includes(notice.id)).length;
   const go = (next: View) => {
     setService("");
@@ -1241,8 +1282,8 @@ export default function App() {
       className="min-h-dvh bg-[#e9eee7] sm:bg-[radial-gradient(ellipse_at_top,#dce9d9_0%,#edf1eb_60%)] sm:px-6 sm:pt-7"
       lang="zh-Hant-TW"
     >
-      <div className="mx-auto flex min-h-dvh max-w-[420px] flex-col bg-[#e9ede6] shadow-[0_10px_65px_#173d2822] sm:min-h-[calc(100dvh-28px)] sm:rounded-t-[18px]">
-        <header className="relative isolate overflow-hidden border-b border-[#72a267] bg-linear-to-b from-[#226d27] to-[#287528] text-white sm:rounded-t-[18px]">
+      <div className="mx-auto flex h-dvh max-w-[420px] flex-col overflow-hidden bg-[#e9ede6] shadow-[0_10px_65px_#173d2822] sm:h-[calc(100dvh-28px)] sm:rounded-t-[18px]">
+        <header className="relative isolate shrink-0 overflow-hidden border-b border-[#72a267] bg-linear-to-b from-[#226d27] to-[#287528] text-white sm:rounded-t-[18px]">
           <svg
             aria-hidden="true"
             viewBox="0 0 560 180"
@@ -1312,7 +1353,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="relative flex-1 space-y-4 px-4 pt-3 pb-5">
+        <main className="relative min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pt-3 pb-5">
           {view !== "transfer" && (
             <h1
               tabIndex={-1}
@@ -1383,14 +1424,18 @@ export default function App() {
 
           {view === "visa" && (
             <div>
-              <VisaSummary
-                total={spend}
-                hidden={hidden.visa}
-                toggle={() => setHidden((old) => ({ ...old, visa: !old.visa }))}
-                settings={() => setModal("visa-settings")}
-              />
-              <div aria-hidden="true" className="grid h-9 place-items-center">
-                <span className="size-1.5 rounded-full bg-muted" />
+              <div className="sticky top-0 z-10 -mx-4 bg-[#e9ede6] px-4 pt-3">
+                <VisaSummary
+                  total={spend}
+                  hidden={hidden.visa}
+                  toggle={() =>
+                    setHidden((old) => ({ ...old, visa: !old.visa }))
+                  }
+                  settings={() => setModal("visa-settings")}
+                />
+                <div aria-hidden="true" className="grid h-9 place-items-center">
+                  <span className="size-1.5 rounded-full bg-muted" />
+                </div>
               </div>
               <Details kind="visa" rows={visaRows} />
             </div>
@@ -1569,15 +1614,17 @@ export default function App() {
               )}
             </section>
           )}
-          <p className="flex items-start justify-center gap-1.5 px-1 text-center text-sm leading-snug text-muted">
-            <Icon name="shield" size={17} />{" "}
-            非官方操作示範・帳戶與交易資料皆為虛構。
-          </p>
+          {view !== "visa" && (
+            <p className="flex items-start justify-center gap-1.5 px-1 text-center text-sm leading-snug text-muted">
+              <Icon name="shield" size={17} />{" "}
+              提醒您：請妥善保管帳戶、密碼及驗證碼，切勿提供予他人。
+            </p>
+          )}
         </main>
 
         <nav
           aria-label="主要導覽"
-          className="sticky bottom-0 z-20 grid grid-cols-5 border-t border-[#e2e3d4] bg-[#faf8e9] px-1 pt-1 pb-[max(6px,env(safe-area-inset-bottom))]"
+          className="z-20 shrink-0 grid grid-cols-5 border-t border-[#e2e3d4] bg-[#faf8e9] px-1 pt-1 pb-[max(6px,env(safe-area-inset-bottom))]"
         >
           {nav.map((item) => (
             <button
