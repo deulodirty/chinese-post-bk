@@ -20,6 +20,12 @@ const paths = {
   left: "m15 6-6 6 6 6",
   down: "m6 9 6 6 6-6",
   cash: "M3 5h18v14H3zM7 9h10m-2 5h-4m0 0 2-2m-2 2 2 2",
+  cashless:
+    "M4 7h10v10H4zM7 10h4m-2-2v4m7-4h4a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-1m5-6h3m-1.5-1.5v3",
+  policy:
+    "m3 11 6-5 6 5v8H3zM6 19v-4h6v4m5-10h4v11h-7v-8m3 1v4m-2-2h4",
+  mortgage:
+    "m3 12 6-5 6 5v7H3zM6 19v-4h6v4m5.5-3a3.5 3.5 0 1 1-2.5 6l2 2m-2.5-4.5v.01",
   history: "M4 8a9 9 0 1 1-1 8M3 3v6h6m3-2v5l3 2",
   plus: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 8v8m-4-4h8",
   swap: "M3 7h17m0 0-4-4m4 4-4 4m5 6H4m0 0 4-4m-4 4 4 4",
@@ -181,6 +187,8 @@ type ModalType =
   | "help"
   | "scan"
   | "cash"
+  | "policy"
+  | "mortgage"
   | "edit"
   | "promo"
   | "visa-settings"
@@ -197,15 +205,22 @@ type TransferMode = "臺幣轉帳" | "手機轉帳" | "預約紀錄";
 const transferModes: TransferMode[] = ["臺幣轉帳", "手機轉帳", "預約紀錄"];
 const noticeTabs = ["個人化", "系統", "優惠"] as const;
 const formatMoney = (value: number) =>
-  new Intl.NumberFormat("en-TW").format(value);
+  Number.isInteger(value)
+    ? new Intl.NumberFormat("en-TW").format(value)
+    : value.toFixed(2).replace(".", ",");
 const dateOptions = { timeZone: "Asia/Taipei" } as const;
-const dateLabel = (date: Date) =>
-  new Intl.DateTimeFormat("zh-TW", {
+const taipeiDateFormatter = new Intl.DateTimeFormat("en", {
     ...dateOptions,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(date);
+  });
+const dateLabel = (date: Date) => {
+  const parts = taipeiDateFormatter.formatToParts(date);
+  const value = (type: "year" | "month" | "day") =>
+    parts.find((part) => part.type === type)?.value ?? "";
+  return `${Number(value("year")) - 1911}/${value("month")}/${value("day")}`;
+};
 const monthLabel = (date: Date) =>
   new Intl.DateTimeFormat("zh-TW", {
     ...dateOptions,
@@ -213,7 +228,7 @@ const monthLabel = (date: Date) =>
     month: "long",
   }).format(date);
 const ago = (days: number) => new Date(Date.now() - days * 86400000);
-const visaCycleDate = new Date(Date.UTC(2026, 11, 21));
+const visaCycleDate = new Date(Date.UTC(2026, 11, 23));
 const visaCardMask = "414720******2462";
 const savingsAccountMask = "004101****2350";
 const savingsRows: Transaction[] = [
@@ -245,7 +260,7 @@ const visaRows: Transaction[] = [
     title: "PChome 24h 購物",
     date: visaCycleDate,
     amount: -680,
-    detail: "示範交易・PChome 線上商城",
+    detail: "PChome 24h 購物｜生活用品訂單・線上刷卡",
     pending: true,
   },
   {
@@ -253,70 +268,70 @@ const visaRows: Transaction[] = [
     title: "家樂福量販",
     date: new Date(Date.UTC(2026, 11, 19)),
     amount: -527,
-    detail: "示範交易・家樂福臺北門市",
+    detail: "家樂福便利購・臺北南港店｜日用雜貨",
   },
   {
     id: "v3",
     title: "IKEA 線上購物",
     date: new Date(Date.UTC(2026, 11, 15)),
     amount: -1108,
-    detail: "示範交易・IKEA 線上商店",
+    detail: "IKEA 線上購物・居家收納用品｜網路訂單",
   },
   {
     id: "v4",
     title: "蝦皮購物",
     date: new Date(Date.UTC(2026, 11, 11)),
     amount: -168,
-    detail: "示範交易・蝦皮商城",
+    detail: "蝦皮購物・蝦皮商城｜美妝與生活用品",
   },
   {
     id: "v5",
     title: "MUJI 無印良品",
     date: new Date(Date.UTC(2026, 11, 8)),
     amount: -249,
-    detail: "示範交易・無印良品門市",
+    detail: "MUJI 無印良品・臺北車站門市｜服飾雜貨",
   },
   {
     id: "v6",
     title: "全聯福利中心",
     date: new Date(Date.UTC(2026, 11, 4)),
     amount: -196,
-    detail: "示範交易・全聯臺北門市",
+    detail: "全聯福利中心・信義永吉店｜食品採買",
   },
   {
     id: "v7",
     title: "7-ELEVEN",
     date: new Date(Date.UTC(2026, 11, 1)),
     amount: -127,
-    detail: "示範交易・便利商店採買",
+    detail: "7-ELEVEN・CITY CAFE 與生活用品",
   },
   {
     id: "v8",
     title: "誠品生活",
     date: new Date(Date.UTC(2026, 10, 28)),
     amount: -320,
-    detail: "示範交易・誠品生活松菸店",
+    detail: "誠品生活松菸店・書籍與文具用品",
   },
   {
     id: "v9",
     title: "momo 購物網",
     date: new Date(Date.UTC(2026, 10, 20)),
     amount: -460,
-    detail: "示範交易・momo 線上購物",
+    detail: "momo 購物網・家電配件｜網路訂單",
   },
   {
     id: "v10",
     title: "大潤發",
     date: new Date(Date.UTC(2026, 10, 12)),
     amount: -285,
-    detail: "示範交易・大潤發臺北門市",
+    detail: "大潤發臺北內湖店・家庭用品採買",
   },
   {
     id: "v11",
     title: "Nike 官方商店",
     date: new Date(Date.UTC(2026, 10, 3)),
     amount: -720,
-    detail: "示範交易・Nike 線上商店",
+    detail: "Nike 官方商店・運動服飾｜線上刷卡",
   },
 ];
 const notices = [
@@ -430,7 +445,7 @@ function Shortcut({
       className={`flex w-full items-center px-4 text-left hover:bg-[#f6faf5] ${compact ? "min-h-[62px] gap-4 py-2.5" : "min-h-[68px] gap-3.5 py-3 sm:px-5"}`}
     >
       {compact ? (
-        <span className="text-muted">
+        <span className="text-post">
           <Icon name={icon} size={19} />
         </span>
       ) : (
@@ -711,13 +726,7 @@ function Details({
     offset === 0
       ? "最近交易"
       : `${String(picked.getUTCMonth() + 1).padStart(2, "0")}月`;
-  const transactionDate = (date: Date) => {
-    if (!visa) return dateLabel(date);
-    const day = String(date.getUTCDate()).padStart(2, "0");
-    const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-    const year = String(date.getUTCFullYear()).slice(-2);
-    return `${day}/${month}/${year}`;
-  };
+  const transactionDate = dateLabel;
   const visible = rows.filter(
     (row) =>
       (!visa || offset === 0 || monthLabel(row.date) === monthLabel(picked)) &&
@@ -1275,6 +1284,8 @@ export default function App() {
     help: "使用說明",
     scan: "掃碼服務",
     cash: "無卡提款",
+    policy: "保單資料",
+    mortgage: "壽險房貸查詢",
     edit: "加入功能",
     promo: "郵政數位服務",
     "visa-settings": "VISA 卡片設定",
@@ -1378,52 +1389,32 @@ export default function App() {
                 {renderAccount("savings")}
                 {renderAccount("visa")}
               </section>
-              <section aria-label="常用功能">
-                <div className="divide-y divide-[#dce3d9] rounded-t-[4px] border border-[#dce3d9] bg-[#fefffc]">
+              <section aria-label="常用功能" className="space-y-1.5">
+                <div className="overflow-hidden rounded-[4px] border border-[#dce3d9] bg-[#fefffc]">
                   <Shortcut
-                    icon="settings"
+                    icon="cashless"
                     label="無卡提款"
-                    badge="最新功能"
                     compact
                     onClick={() => setModal("cash")}
                   />
-                  <Shortcut
-                    icon="settings"
-                    label="交易紀錄"
-                    compact
-                    onClick={() => go("savings")}
-                  />
-                  {extras.map((extra) => (
-                    <Shortcut
-                      key={extra}
-                      icon={extra === "bills" ? "receipt" : "box"}
-                      label={titles[extra]}
-                      compact
-                      onClick={() => go(extra)}
-                    />
-                  ))}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setModal("edit")}
-                  className="mt-px flex min-h-[62px] w-full items-center gap-4 border border-dashed border-[#bacabc] bg-[#f6f9ef] px-4 text-sm font-bold text-muted hover:bg-[#fefffc]"
-                >
-                  <Icon name="plus" size={20} /> 加入功能
-                </button>
+                <div className="overflow-hidden rounded-[4px] border border-[#dce3d9] bg-[#fefffc]">
+                  <Shortcut
+                    icon="policy"
+                    label="保單資料"
+                    compact
+                    onClick={() => setModal("policy")}
+                  />
+                </div>
+                <div className="overflow-hidden rounded-[4px] border border-[#dce3d9] bg-[#fefffc]">
+                  <Shortcut
+                    icon="mortgage"
+                    label="壽險房貸查詢"
+                    compact
+                    onClick={() => setModal("mortgage")}
+                  />
+                </div>
               </section>
-              <button
-                type="button"
-                onClick={() => setModal("promo")}
-                className="relative isolate min-h-[66px] w-full overflow-hidden rounded-sm border border-[#d8e5cb] bg-linear-to-r from-[#f7f2c8] to-[#dceccc] py-2 pr-[100px] pl-4 text-left text-[#204c31] hover:border-post"
-              >
-                <span className="block text-xs font-extrabold tracking-[.17em]">
-                  POST APP
-                </span>
-                <span className="mt-1 flex items-center gap-1 text-sm font-extrabold">
-                  郵政服務，一手掌握 <Icon name="right" size={15} />
-                </span>
-                <PromoArt />
-              </button>
             </>
           )}
 
@@ -1715,7 +1706,11 @@ export default function App() {
                     ? "這是掃碼入口的介面示範，不會開啟相機，也不會讀取 QR Code。"
                     : modal === "cash"
                       ? "此頁展示無卡提款入口。原型不會產生提款序號，也不會連線到 ATM。"
-                      : "您可以在同一個介面查看帳戶、模擬轉帳與瀏覽郵務服務。所有資料均為示範。"}
+                      : modal === "policy"
+                        ? "可查詢已投保保單的基本資料與服務內容。"
+                        : modal === "mortgage"
+                          ? "可查詢壽險與房貸相關服務資訊。"
+                          : "您可以在同一個介面查看帳戶、模擬轉帳與瀏覽郵務服務。所有資料均為示範。"}
               </p>
               <button
                 type="button"
