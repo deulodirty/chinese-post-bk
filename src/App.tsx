@@ -218,13 +218,6 @@ const visaCardMask = "414720******2462";
 const savingsAccountMask = "004101****2350";
 const savingsRows: Transaction[] = [
   {
-    id: "s1",
-    title: "跨行轉入",
-    date: ago(1),
-    amount: 3200,
-    detail: "示範入帳・轉入帳戶末四碼 2350",
-  },
-  {
     id: "s2",
     title: "自動扣繳",
     date: ago(3),
@@ -237,6 +230,13 @@ const savingsRows: Transaction[] = [
     date: ago(5),
     amount: -1000,
     detail: "示範提款・郵局 ATM",
+  },
+  {
+    id: "s1",
+    title: "跨行轉入",
+    date: ago(1),
+    amount: 3200,
+    detail: "示範入帳・轉入帳戶末四碼 2350",
   },
 ];
 const visaRows: Transaction[] = [
