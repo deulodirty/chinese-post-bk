@@ -1610,12 +1610,6 @@ export default function App() {
               )}
             </section>
           )}
-          {view !== "visa" && (
-            <p className="flex items-start justify-center gap-1.5 px-1 text-center text-sm leading-snug text-muted">
-              <Icon name="shield" size={17} />{" "}
-              提醒您：請妥善保管帳戶、密碼及驗證碼，切勿提供予他人。
-            </p>
-          )}
         </main>
 
         <nav
