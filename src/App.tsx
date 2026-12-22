@@ -32,11 +32,6 @@ const paths = {
   close: "m6 6 12 12M6 18 18 6",
   search: "M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-2 4 6 6",
   key: "M15.5 15a6.5 6.5 0 1 0-6.2-8.4L3 13v5h5v-3h3l1.6-1.6M17 8h.01",
-  alarm:
-    "M5 4 2 7m17-3 3 3M12 8v5l3 2m-9 4-2 3m14-3 2 3M20 13a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z",
-  bluetooth: "m6 7 12 10-6 5V2l6 5L6 17",
-  signal: "M4 20v-3m5 3v-6m5 6v-9m5 9V7",
-  battery: "M21 10h2v4h-2M2 7h18v10H2zM5 10h12v4H5z",
   settings:
     "m10 3-.7 2.5-1.8 1-2.5-.7L3 9l1.8 1.8v2.4L3 15l2 3.2 2.5-.7 1.8 1L10 21h4l.7-2.5 1.8-1 2.5.7 2-3.2-1.8-1.8v-2.4L21 9l-2-3.2-2.5.7-1.8-1L14 3z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
 } as const;
@@ -220,14 +215,14 @@ const monthLabel = (date: Date) =>
 const ago = (days: number) => new Date(Date.now() - days * 86400000);
 const visaCycleDate = new Date(Date.UTC(2026, 11, 21));
 const visaCardMask = "414720••••••2462";
-const savingsAccountMask = "700123•••7890";
+const savingsAccountMask = "004101••••2350";
 const savingsRows: Transaction[] = [
   {
     id: "s1",
     title: "跨行轉入",
     date: ago(1),
     amount: 3200,
-    detail: "示範入帳・轉入帳戶末四碼 7890",
+    detail: "示範入帳・轉入帳戶末四碼 2350",
   },
   {
     id: "s2",
@@ -1188,40 +1183,6 @@ const titles: Record<View, string> = {
   login: "帳戶登入",
 };
 
-function PreviewStatusBar() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 15000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return (
-    <div
-      aria-hidden="true"
-      className="flex h-7 items-center justify-between px-[18px] text-xs font-semibold tabular-nums text-[#f0f7dc]"
-    >
-      <span className="flex items-center gap-2">
-        {new Intl.DateTimeFormat("zh-TW", {
-          ...dateOptions,
-          hour: "2-digit",
-          minute: "2-digit",
-          hourCycle: "h23",
-        }).format(now)}
-        <span className="grid size-3 place-items-center rounded-full bg-[#b34133]">
-          <span className="size-1 rounded-full bg-white" />
-        </span>
-      </span>
-      <span className="flex items-center gap-1.5">
-        <Icon name="alarm" size={13} />
-        <Icon name="bluetooth" size={13} />
-        <Icon name="signal" size={15} />
-        <span className="text-[#e6efa3]">
-          <Icon name="battery" size={18} />
-        </span>
-      </span>
-    </div>
-  );
-}
-
 export default function App() {
   const [view, setView] = useState<View>("home");
   const [modal, setModal] = useState<ModalType>(null);
@@ -1299,7 +1260,7 @@ export default function App() {
               fillOpacity=".18"
             />
           </svg>
-          <PreviewStatusBar />
+          <div aria-hidden="true" className="h-7" />
           <div className="flex min-h-[54px] items-center justify-between gap-1 px-3">
             {view !== "home" ? (
               <IconButton
