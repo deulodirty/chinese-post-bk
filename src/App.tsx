@@ -320,24 +320,27 @@ const visaRows: Transaction[] = [
   },
 ];
 const notices = [
-  {
-    id: "n1",
+  ...visaRows.map((row) => ({
+    id: `notice-${row.id}`,
     tab: "個人化",
     tag: "VISA",
-    date: ago(0),
+    date: row.date,
     title: "郵政 VISA 金融卡消費通知",
-    body: "您的示範卡片（末四碼 2462）有一筆新臺幣 180 元的消費。可前往 VISA 卡片頁查看明細。",
-  },
-  {
-    id: "n2",
+    body: `您的 VISA 金融卡（末四碼 2462）於 ${row.title} 消費新臺幣 ${formatMoney(Math.abs(row.amount))} 元。`,
+  })),
+  ...savingsRows.map((row) => ({
+    id: `notice-${row.id}`,
     tab: "個人化",
     tag: "存簿",
-    date: ago(1),
-    title: "存簿帳戶入帳通知",
-    body: "您的示範存簿帳戶已收到新臺幣 3,200 元。",
-  },
+    date: row.date,
+    title: row.amount > 0 ? "存簿帳戶入帳通知" : "存簿帳戶扣款通知",
+    body:
+      row.amount > 0
+        ? `您的存簿帳戶（末四碼 2350）已收到新臺幣 ${formatMoney(row.amount)} 元。`
+        : `您的存簿帳戶（末四碼 2350）已扣除新臺幣 ${formatMoney(Math.abs(row.amount))} 元。`,
+  })),
   {
-    id: "n3",
+    id: "n-system",
     tab: "系統",
     tag: "公告",
     date: ago(2),
@@ -345,7 +348,7 @@ const notices = [
     body: "請勿向他人提供您的密碼或驗證碼。本介面僅供操作示範。",
   },
   {
-    id: "n4",
+    id: "n-offer",
     tab: "優惠",
     tag: "資訊",
     date: ago(3),
@@ -1344,8 +1347,10 @@ export default function App() {
                   {icon === "bell" && unread > 0 && (
                     <span
                       aria-hidden="true"
-                      className="absolute right-[9px] bottom-[9px] size-2.5 rounded-full border border-white bg-[#b34133]"
-                    />
+                      className="absolute right-[4px] bottom-[4px] grid min-w-4 h-4 place-items-center rounded-full border border-white bg-[#b34133] px-1 text-[9px] leading-none font-bold text-white"
+                    >
+                      {unread > 99 ? "99+" : unread}
+                    </span>
                   )}
                 </button>
               ))}
