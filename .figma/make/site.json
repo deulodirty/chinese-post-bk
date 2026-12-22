@@ -1,0 +1,10 @@
+{
+  "description": "Manage postal banking, transfers, bill payments, and account services on the go with a convenient mobile interface for Chunghwa Post customers.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
