@@ -205,9 +205,7 @@ type TransferMode = "臺幣轉帳" | "手機轉帳" | "預約紀錄";
 const transferModes: TransferMode[] = ["臺幣轉帳", "手機轉帳", "預約紀錄"];
 const noticeTabs = ["個人化", "系統", "優惠"] as const;
 const formatMoney = (value: number) =>
-  Number.isInteger(value)
-    ? new Intl.NumberFormat("en-TW").format(value)
-    : value.toFixed(2).replace(".", ",");
+  new Intl.NumberFormat("en-TW", { maximumFractionDigits: 0 }).format(value);
 const dateOptions = { timeZone: "Asia/Taipei" } as const;
 const taipeiDateFormatter = new Intl.DateTimeFormat("en", {
     ...dateOptions,
@@ -1243,7 +1241,7 @@ export default function App() {
   const [service, setService] = useState("");
   const titleRef = useRef<HTMLHeadingElement>(null);
   const initial = useRef(true);
-  const balance = 453.45 + transfers.reduce((sum, row) => sum + row.amount, 0);
+  const balance = 453 + transfers.reduce((sum, row) => sum + row.amount, 0);
   const spend = -visaRows
     .filter(
       (row) =>
